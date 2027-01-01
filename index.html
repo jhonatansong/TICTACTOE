@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tic-Tac-Toe</title>
+<style>
+  :root { color-scheme: light; --bg:#e8f1f2; --teks:#13293d; --kotak:#fff; --x:#c0392b; --o:#1769aa; }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --bg:#0f1e2b; --teks:#eef4f5; --kotak:#1b3042; --x:#ff8a7a; --o:#7cc4ff; }
+  }
+  body { font-family: "Trebuchet MS", sans-serif; background: var(--bg); color: var(--teks); text-align: center; margin: 0; padding: 40px 16px; }
+  #papan { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 320px; margin: 24px auto; }
+  .kotak { aspect-ratio: 1; font-size: 3rem; font-weight: bold; background: var(--kotak); color: var(--teks); border: 2px solid var(--teks); border-radius: 8px; cursor: pointer; }
+  .X { color: var(--x); }
+  .O { color: var(--o); }
+  #ulang { font: inherit; padding: 10px 20px; cursor: pointer; }
+</style>
+</head>
+<body>
+  <h1>Tic-Tac-Toe</h1>
+  <p id="status" aria-live="polite"></p>
+  <div id="papan"></div>
+  <button id="ulang">Main lagi</button>
+
+<script>
+  const papan = document.getElementById("papan");
+  const status = document.getElementById("status");
+  let a, masa, selesai;
+
+  function mulai() {
+    a = [["", "", ""], ["", "", ""], ["", "", ""]];
+    masa = 1;
+    selesai = false;
+    status.textContent = "Giliran X";
+    papan.innerHTML = "";
+
+    for (let i = 0; i < 3; i++) {
+      for (let j = 0; j < 3; j++) {
+        const tombol = document.createElement("button");
+        tombol.className = "kotak";
+        tombol.setAttribute("aria-label", "Baris " + i + " kolom " + j);
+        tombol.onclick = () => isi(i, j, tombol);
+        papan.appendChild(tombol);
+      }
+    }
+  }
+
+  function isi(x, k, tombol) {
+    if (selesai || a[x][k] !== "") return;
+
+    const pemain = masa % 2 !== 0 ? "X" : "O";
+    a[x][k] = pemain;
+    tombol.textContent = pemain;
+    tombol.classList.add(pemain);
+
+    if (checkWin(a)) {
+      status.textContent = pemain + " menang!!";
+      selesai = true;
+    } else if (masa === 9) {
+      status.textContent = "Seri!";
+      selesai = true;
+    } else {
+      masa++;
+      status.textContent = "Giliran " + (pemain === "X" ? "O" : "X");
+    }
+  }
+
+  function checkWin(n) {
+    const sama = (p, q, r) => p !== "" && p === q && q === r;
+
+    for (let i = 0; i < 3; i++) {
+      if (sama(n[i][0], n[i][1], n[i][2])) return true; // baris
+      if (sama(n[0][i], n[1][i], n[2][i])) return true; // kolom
+    }
+    return sama(n[0][0], n[1][1], n[2][2]) || sama(n[0][2], n[1][1], n[2][0]); // diagonal
+  }
+
+  document.getElementById("ulang").onclick = mulai;
+  mulai();
+</script>
+</body>
+</html>
